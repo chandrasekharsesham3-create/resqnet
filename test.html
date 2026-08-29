@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RESQNET | Disaster Response</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <header class="navbar">
+
+        <div class="logo">
+
+            <div class="logo-symbol">✚</div>
+
+            <div>
+                <h2>RESQ<span>NET</span></h2>
+                <p>SAVING LIVES. TOGETHER.</p>
+            </div>
+
+        </div>
+
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#how">How It Works</a>
+        </nav>
+
+
+        <button class="disaster-mode" id="disasterMode">
+            ⚠ DISASTER MODE
+        </button>
+
+    </header>
+
+
+
+    <!-- ================= HOME ================= -->
+
+    <main id="home">
+
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <p class="small-title">
+                    INTELLIGENT DISASTER MANAGEMENT
+                </p>
+
+
+                <h1>
+                    WHEN
+                    <span>DISASTER</span>
+                    STRIKES,
+                    <br>
+                    WE STAY
+                    CONNECTED.
+                </h1>
+
+
+                <p class="hero-description">
+
+                    RESQNET connects people in emergencies
+                    with rescue teams and helps coordinate
+                    disaster response using real-time information.
+
+                </p>
+
+
+                <div class="hero-buttons">
+
+                    <button class="sos-button" id="sosButton">
+                        🆘 I NEED HELP (SOS)
+                    </button>
+
+
+                    <button
+                        class="dashboard-button"
+                        id="dashboardButton">
+
+                        📊 VIEW LIVE DASHBOARD
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= SYSTEM STATUS ================= -->
+
+            <div class="hero-side">
+
+                <div class="system-status">
+
+                    <div class="status-header">
+
+                        <h3>LIVE SYSTEM STATUS</h3>
+
+                        <span class="online" id="onlineStatus">
+                            ● ONLINE
+                        </span>
+
+                    </div>
+
+
+                    <div class="network">
+
+                        <span>NETWORK</span>
+
+                        <strong id="networkState">
+                            CHECKING...
+                        </strong>
+
+                    </div>
+
+
+                    <div class="status-item">
+
+                        <span>Active Emergencies</span>
+
+                        <strong
+                            class="red"
+                            id="homeActiveEmergencies">
+
+                            0
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="status-item">
+
+                        <span>People Helped</span>
+
+                        <strong
+                            class="green"
+                            id="homePeopleHelped">
+
+                            0
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="status-item">
+
+                        <span>Rescue Teams Active</span>
+
+                        <strong
+                            class="blue"
+                            id="homeActiveTeams">
+
+                            0
+
+                        </strong>
+
+                    </div>
+
+
+                    <button
+                        class="map-button"
+                        id="mapButton">
+
+                        📍 VIEW LIVE MAP
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================= FEATURES ================= -->
+
+        <section class="features" id="features">
+
+            <div class="feature-card">
+
+                <div class="feature-icon">SOS</div>
+
+                <h3>Instant SOS</h3>
+
+                <p>
+                    People can report emergencies
+                    immediately.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">⛓</div>
+
+                <h3>Offline Support</h3>
+
+                <p>
+                    Emergency reports can be stored
+                    when connectivity is unavailable.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">AI</div>
+
+                <h3>Smart Prioritization</h3>
+
+                <p>
+                    Emergency reports can be prioritized
+                    according to severity.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">📍</div>
+
+                <h3>Location Tracking</h3>
+
+                <p>
+                    Emergency locations can be monitored
+                    by response teams.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================= LIVE COUNTERS ================= -->
+
+        <section class="statistics">
+
+            <div class="stat">
+
+                <div class="stat-icon">👥</div>
+
+                <div>
+                    <strong id="peopleNeedingHelp">0</strong>
+
+                    <span>People Needing Help</span>
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-icon">⚠</div>
+
+                <div>
+                    <strong id="activeEmergencies">0</strong>
+
+                    <span>Active Emergencies</span>
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-icon">❤️</div>
+
+                <div>
+                    <strong id="peopleHelped">0</strong>
+
+                    <span>People Helped</span>
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-icon">🚑</div>
+
+                <div>
+                    <strong id="activeTeams">0</strong>
+
+                    <span>Rescue Teams Active</span>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+    <!-- ==================================================
+         LIVE RESCUE DASHBOARD
+         ================================================== -->
+
+    <section
+        id="dashboard"
+        class="dashboard-section">
+
+        <div class="dashboard-header">
+
+            <div>
+
+                <p class="small-title">
+                    RESQNET COMMAND CENTER
+                </p>
+
+                <h2>
+                    LIVE RESCUE DASHBOARD
+                </h2>
+
+                <p>
+                    Real-time emergency responses received
+                    from RESQNET users.
+                </p>
+
+            </div>
+
+
+            <button
+                class="refresh-button"
+                id="refreshDashboard">
+
+                ↻ REFRESH
+
+            </button>
+
+        </div>
+
+
+
+        <!-- ================= DASHBOARD COUNTERS ================= -->
+
+        <div class="dashboard-stats">
+
+            <div class="dashboard-stat active-stat">
+
+                <span>🔴</span>
+
+                <div>
+                    <strong id="dashboardActive">
+                        0
+                    </strong>
+
+                    <small>
+                        Active Emergencies
+                    </small>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-stat progress-stat">
+
+                <span>🟠</span>
+
+                <div>
+                    <strong id="dashboardProgress">
+                        0
+                    </strong>
+
+                    <small>
+                        Rescue In Progress
+                    </small>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-stat solved-stat">
+
+                <span>🟢</span>
+
+                <div>
+                    <strong id="dashboardSolved">
+                        0
+                    </strong>
+
+                    <small>
+                        Problems Solved
+                    </small>
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-stat">
+
+                <span>👥</span>
+
+                <div>
+                    <strong id="dashboardPeopleHelped">
+                        0
+                    </strong>
+
+                    <small>
+                        People Helped
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ================= FILTERS ================= -->
+
+        <div class="dashboard-controls">
+
+            <button
+                class="filter-button active-filter"
+                data-filter="ALL">
+
+                ALL
+
+            </button>
+
+
+            <button
+                class="filter-button"
+                data-filter="ACTIVE">
+
+                ACTIVE
+
+            </button>
+
+
+            <button
+                class="filter-button"
+                data-filter="RESCUE_IN_PROGRESS">
+
+                IN PROGRESS
+
+            </button>
+
+
+            <button
+                class="filter-button"
+                data-filter="RESCUED">
+
+                SOLVED
+
+            </button>
+
+        </div>
+
+
+
+        <!-- ================= INCIDENT LIST ================= -->
+
+        <div
+            id="incidentList"
+            class="incident-list">
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

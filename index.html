@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#060b11">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RESQNET">
+    <meta name="description"
+        content="RESQNET — Next-generation intelligent disaster management and rapid emergency response network. Real-time GPS triage, AI risk prioritization, and offline sync.">
+
+    <link rel="manifest" href="manifest.json">
+    <title>RESQNET | Intelligent Disaster Response Network</title>
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- =====================================================
+         TOP EMERGENCY BROADCAST TICKER
+         ===================================================== -->
+    <div class="top-ticker">
+        <div class="ticker-content">
+            <span class="ticker-badge">🚨 LIVE TELEMETRY</span>
+            <span class="ticker-text" id="liveTickerText">RESQNET ACTIVE: GPS Satellites Online • Automated AI Risk
+                Engine Ready • Mesh Sync Active</span>
+        </div>
+        <div class="ticker-controls">
+            <button type="button" class="siren-toggle" id="sirenToggle" title="Toggle Emergency Siren Tone">
+                🔊 <span id="sirenLabel">SIREN: OFF</span>
+            </button>
+            <span id="systemClock">00:00:00 UTC</span>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         NAVIGATION BAR
+         ===================================================== -->
+    <header class="navbar">
+        <a href="#home" class="logo">
+            <div class="logo-symbol">✚</div>
+            <div class="logo-text">
+                <h2>RESQ<span>NET</span></h2>
+                <p>SAVING LIVES. TOGETHER.</p>
+            </div>
+        </a>
+
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#map-view">Tactical Map</a>
+            <a href="#rescueDashboard">Rescue Dashboard</a>
+            <a href="#first-aid" class="nav-collapsible-trigger" data-target="first-aid">Survival Manual</a>
+            <a href="#how-it-works">How It Works</a>
+        </nav>
+
+        <div class="nav-actions">
+            <button class="disaster-mode" id="disasterMode" type="button">
+                ⚠ DISASTER MODE
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================
+         MAIN CONTENT
+         ===================================================== -->
+    <main id="home">
+
+        <!-- =================================================
+             HERO SECTION
+             ================================================= -->
+        <section class="hero">
+            <div class="hero-content">
+                <span class="section-label">
+                    INTELLIGENT DISASTER RESPONSE PLATFORM
+                </span>
+
+                <h1>
+                    WHEN <span>DISASTER</span> STRIKES,<br>
+                    WE STAY <strong>CONNECTED.</strong>
+                </h1>
+
+                <p class="hero-description">
+                    RESQNET coordinates immediate emergency rescue operations in real time.
+                    Featuring offline survivability, instant GPS triage, automated AI risk assessment,
+                    and unified dispatch synchronization for first responders.
+                </p>
+
+                <div class="hero-buttons">
+                    <button class="sos-button" id="sosButton" type="button">
+                        🆘 I NEED HELP (SOS)
+                    </button>
+
+                    <button class="dashboard-button" id="dashboardButton" type="button">
+                        📊 VIEW LIVE DASHBOARD
+                    </button>
+                </div>
+
+                <!-- Quick 1-Click Category Preset Chips -->
+                <div class="quick-sos-chips">
+                    <span class="quick-chips-label">QUICK EMERGENCY PRESETS:</span>
+                    <div class="chips-row">
+                        <button type="button" class="sos-chip" data-type="Flood" data-people="2" data-trapped="yes"
+                            data-desc="Severe water surge rising rapidly. Need immediate boat evacuation.">
+                            🌊 Flash Flood
+                        </button>
+                        <button type="button" class="sos-chip" data-type="Building Collapse" data-people="4"
+                            data-trapped="yes"
+                            data-desc="Structural debris collapse. Survivors trapped under concrete slab.">
+                            🏚 Collapse / Rubble
+                        </button>
+                        <button type="button" class="sos-chip" data-type="Fire" data-people="1" data-trapped="no"
+                            data-desc="Spreading fire and dense smoke blocking hallway. Need extraction.">
+                            🔥 Wildfire / Blaze
+                        </button>
+                        <button type="button" class="sos-chip" data-type="Medical Emergency" data-people="1"
+                            data-trapped="no"
+                            data-desc="Severe traumatic bleeding and fracture requiring urgent medic.">
+                            🏥 Trauma / Medic
+                        </button>
+                        <button type="button" class="sos-chip" data-type="Landslide" data-people="3" data-trapped="yes"
+                            data-desc="Mudslide blocked road and buried vehicle.">
+                            ⛰ Landslide
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =================================================
+                 TACTICAL SYSTEM STATUS HUD
+                 ================================================= -->
+            <div class="hero-side">
+                <div class="system-status">
+                    <div class="status-header">
+                        <h3>📡 LIVE TELEMETRY HUD</h3>
+                        <span class="online-status" id="onlineStatus">
+                            ● ONLINE
+                        </span>
+                    </div>
+
+                    <div class="network-status">
+                        <span>OFFLINE MESH COMMUNICATION</span>
+                        <strong id="networkState">CONNECTED</strong>
+                    </div>
+
+                    <div class="status-grid">
+                        <div class="status-row">
+                            <span>Active SOS</span>
+                            <strong id="activeEmergencies">0</strong>
+                        </div>
+                        <div class="status-row">
+                            <span>People Saved</span>
+                            <strong id="peopleHelped">0</strong>
+                        </div>
+                        <div class="status-row">
+                            <span>Active Units</span>
+                            <strong id="activeTeams">0</strong>
+                        </div>
+                    </div>
+
+                    <button class="map-button" id="mapButton" type="button">
+                        📍 OPEN TACTICAL RADAR MAP
+                    </button>
+
+                    <div class="telemetry-bar">
+                        <div class="telemetry-item">
+                            <span>GPS:</span>
+                            <strong id="gpsHudLock" style="color: var(--accent-emerald);">SAT-LOCK READY</strong>
+                        </div>
+                        <div class="telemetry-item">
+                            <span>OFFLINE BUFFER:</span>
+                            <strong id="offlineBufferCount" style="color: var(--accent-cyan);">0 PENDING</strong>
+                        </div>
+                        <div class="telemetry-item">
+                            <span>FLEET:</span>
+                            <strong style="color: var(--accent-amber);">DISPATCHED</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================
+             INTERACTIVE LIVE MAP & RADAR SECTION
+             ================================================= -->
+        <section class="map-section" id="map-view">
+            <div class="section-header-row">
+                <div>
+                    <span class="section-label">GEO-TACTICAL COMMAND &amp; GOOGLE RADAR</span>
+                    <h2>Live Disaster &amp; Patient Rescue Map</h2>
+                    <p class="map-subtitle">Real-time GPS tracking of patients affected by disaster, triage status, and
+                        dynamic rescue routing.</p>
+                </div>
+                <div class="map-controls-group">
+                    <!-- Google Map Layer Selector -->
+                    <div class="map-layer-selector" title="Select Map Style">
+                        <span class="layer-selector-label">🗺️ MAP STYLE:</span>
+                        <button type="button" class="map-layer-btn active" data-layer="google-streets">🗺️ Google
+                            Streets</button>
+                        <button type="button" class="map-layer-btn" data-layer="google-satellite">🛰️ Google
+                            Satellite</button>
+                        <button type="button" class="map-layer-btn" data-layer="google-terrain">⛰️ Google
+                            Terrain</button>
+                        <button type="button" class="map-layer-btn" data-layer="dark-tactical">🌙 Tactical Dark</button>
+                    </div>
+
+                    <!-- Filter buttons -->
+                    <div class="map-controls-row">
+                        <button type="button" class="map-filter-btn active" id="mapFilterAll">🌐 All Incidents</button>
+                        <button type="button" class="map-filter-btn" id="mapFilterCritical">🚨 Critical
+                            Patients</button>
+                        <button type="button" class="map-filter-btn" id="mapFilterShelters">⛺ Relief Shelters</button>
+                        <button type="button" class="map-filter-btn" id="mapFilterHospitals">🏥 Hospitals</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAP CONTAINER CARD -->
+            <div class="map-container-card">
+                <!-- FLOATING ACTIVE ROUTE HUD OVERLAY -->
+                <div id="routeHudPanel" class="route-hud-panel hidden">
+                    <div class="route-hud-header">
+                        <div class="route-hud-badge">🚑 ACTIVE RESCUE ROUTE</div>
+                        <button type="button" class="route-hud-close" id="clearRouteBtn"
+                            title="Clear Active Route">✕</button>
+                    </div>
+                    <div class="route-hud-body">
+                        <div class="route-hud-target">
+                            <span class="route-label">TARGET PATIENT:</span>
+                            <strong id="routePatientName">Patient #104 - S. Rao</strong>
+                            <span class="route-disaster-badge" id="routeDisasterType">🌊 Flood Rescue</span>
+                        </div>
+                        <div class="route-hud-metrics">
+                            <div class="route-metric-box">
+                                <span>DISTANCE</span>
+                                <strong id="routeDistance">3.4 km</strong>
+                            </div>
+                            <div class="route-metric-box">
+                                <span>RESCUE ETA</span>
+                                <strong id="routeEta" class="eta-highlight">~6 min</strong>
+                            </div>
+                            <div class="route-metric-box">
+                                <span>TRIAGE</span>
+                                <strong id="routeTriage" style="color: var(--accent-red);">CRITICAL</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="route-hud-actions">
+                        <button type="button" class="route-action-btn primary" id="recenterActiveRouteBtn"
+                            title="Recenter and fit route on map">
+                            🎯 Recenter Route
+                        </button>
+                        <button type="button" class="route-action-btn secondary" id="focusTargetPatientBtn"
+                            title="Focus directly on patient marker">
+                            📍 Focus Patient
+                        </button>
+                        <a id="openGoogleMapsNavBtn" href="#" target="_blank" rel="noopener noreferrer"
+                            class="route-action-btn google-nav" title="Launch turn-by-turn navigation in Google Maps">
+                            🗺️ Open in Google Maps ↗
+                        </a>
+                    </div>
+                </div>
+
+                <!-- FLOATING RECENTER TOOLBAR ON MAP -->
+                <div class="map-floating-toolbar" title="Map View & Recenter Controls">
+                    <button type="button" class="floating-tool-btn" id="floatingFitRouteBtn"
+                        title="Fit Complete Rescue Route" disabled>
+                        <span class="tool-icon">🎯</span>
+                        <span class="tool-text">Fit Route</span>
+                    </button>
+                    <button type="button" class="floating-tool-btn" id="floatingCenterPatientBtn"
+                        title="Center on Target Patient">
+                        <span class="tool-icon">📍</span>
+                        <span class="tool-text">Patient</span>
+                    </button>
+                    <button type="button" class="floating-tool-btn" id="floatingCenterRescuerBtn"
+                        title="Center on My GPS / Rescuer Unit">
+                        <span class="tool-icon">📡</span>
+                        <span class="tool-text">My GPS</span>
+                    </button>
+                    <button type="button" class="floating-tool-btn" id="floatingFitAllBtn"
+                        title="Fit All Incidents & Safe Zones">
+                        <span class="tool-icon">🌐</span>
+                        <span class="tool-text">Fit All</span>
+                    </button>
+                </div>
+
+                <!-- LEAFLET / GOOGLE MAP CANVAS -->
+                <div id="liveMapContainer"></div>
+
+                <!-- MAP LEGEND & TELEMETRY -->
+                <div class="map-legend">
+                    <div class="legend-items">
+                        <div class="legend-item"><span class="legend-dot red"></span> Critical Patient / SOS</div>
+                        <div class="legend-item"><span class="legend-dot amber"></span> High Risk Incident</div>
+                        <div class="legend-item"><span class="legend-dot emerald"></span> Hospital / Shelter</div>
+                        <div class="legend-item"><span class="legend-dot blue"></span> Rescuer GPS</div>
+                        <div class="legend-item"><span class="legend-line"></span> Active Route</div>
+                    </div>
+                    <div class="legend-telemetry" id="mapTelemetryInfo">
+                        <span id="activeMapLayerName">🗺️ Google Streets Layer</span> • <span
+                            id="incidentMarkerCount">0</span> Active Locations
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================
+             LIVE STATISTICS OVERVIEW
+             ================================================= -->
+        <section class="statistics" id="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div>
+                    <strong id="peopleNeedingHelp">0</strong>
+                    <span>People Needing Immediate Help</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🚨</div>
+                <div>
+                    <strong id="statActiveEmergencies">0</strong>
+                    <span>Active Incident Reports</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">❤️</div>
+                <div>
+                    <strong id="statPeopleHelped">0</strong>
+                    <span>Rescued / Lives Protected</span>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🚑</div>
+                <div>
+                    <strong id="statActiveTeams">0</strong>
+                    <span>Rescue Units Deployed</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================
+             STEP 9 — LIVE RESCUE DASHBOARD
+             ================================================= -->
+        <section id="rescueDashboard" class="rescue-dashboard">
+            <!-- DASHBOARD HEADER -->
+            <div class="dashboard-header">
+                <div>
+                    <span class="dashboard-label">RESQNET • MISSION CONTROL</span>
+                    <h2>Rescue Operations Dashboard</h2>
+                    <p>Live emergency feed with automated triage risk scores, geolocation coordinates, and operational
+                        state transitions.</p>
+                </div>
+
+                <div class="dashboard-status">
+                    <span id="dashboardConnectionDot">●</span>
+                    <span id="dashboardConnection">CONNECTING...</span>
+                </div>
+            </div>
+
+            <!-- LIVE DASHBOARD METRIC CARDS -->
+            <div class="dashboard-stats">
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon">🚨</div>
+                    <div>
+                        <span>ACTIVE EMERGENCIES</span>
+                        <strong id="dashboardActiveEmergencies">0</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div>
+                        <span>PEOPLE NEEDING HELP</span>
+                        <strong id="dashboardPeopleNeedHelp">0</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-stat-card card-stat-responding">
+                    <div class="stat-icon">🚑</div>
+                    <div>
+                        <span>UNITS RESPONDING</span>
+                        <strong id="dashboardActiveTeams">0</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon">❤️</div>
+                    <div>
+                        <span>PEOPLE HELPED (MONTHLY)</span>
+                        <strong id="dashboardPeopleHelped">0</strong>
+                    </div>
+                </div>
+
+                <div class="dashboard-stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div>
+                        <span>CRITICAL CASES</span>
+                        <strong id="dashboardCriticalCases">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUICK STATUS TABS -->
+            <div class="status-tabs-container" id="statusTabsContainer">
+                <button type="button" class="status-tab-btn active" data-status="all" id="tabStatusAll">
+                    🌐 ALL <span class="tab-count" id="tabCountAll">0</span>
+                </button>
+                <button type="button" class="status-tab-btn" data-status="active" id="tabStatusActive">
+                    🚨 ACTIVE SOS <span class="tab-count" id="tabCountActive">0</span>
+                </button>
+                <button type="button" class="status-tab-btn tab-responding" data-status="responding" id="tabStatusResponding">
+                    🚑 RESPONDING (EN ROUTE) <span class="tab-count" id="tabCountResponding">0</span>
+                </button>
+                <button type="button" class="status-tab-btn" data-status="resolved" id="tabStatusResolved">
+                    ✅ RESOLVED <span class="tab-count" id="tabCountResolved">0</span>
+                </button>
+            </div>
+
+            <!-- DASHBOARD CONTROLS -->
+            <div class="dashboard-controls">
+                <div class="filter-group-wrap">
+                    <div>
+                        <label for="riskFilter">FILTER BY RISK:</label>
+                        <select id="riskFilter">
+                            <option value="all">ALL RISKS (CRITICAL TO LOW)</option>
+                            <option value="CRITICAL">🚨 CRITICAL ONLY</option>
+                            <option value="HIGH">⚠️ HIGH RISK</option>
+                            <option value="MEDIUM">⚡ MEDIUM RISK</option>
+                            <option value="LOW">ℹ️ LOW RISK</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="statusFilter">FILTER BY STATUS:</label>
+                        <select id="statusFilter">
+                            <option value="all">ALL STATUSES</option>
+                            <option value="active">ACTIVE INCIDENTS</option>
+                            <option value="responding">RESPONDING</option>
+                            <option value="resolved">RESOLVED</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="dashboard-actions-row">
+                    <button type="button" class="demo-scenario-btn" id="demoScenarioBtn"
+                        title="Load sample emergencies for live testing">
+                        ⚡ LOAD DEMO INCIDENTS
+                    </button>
+                    <button id="refreshDashboard" class="dashboard-refresh-button" type="button">
+                        ↻ REFRESH
+                    </button>
+                </div>
+            </div>
+
+            <!-- LIVE INCIDENTS FEED -->
+            <div class="incidents-section">
+                <div class="incidents-section-header">
+                    <div>
+                        <span class="dashboard-label">REAL-TIME DISPATCH QUEUE</span>
+                        <h3>Active Emergency Reports</h3>
+                    </div>
+                    <span id="incidentCount" class="incident-count">0 INCIDENTS</span>
+                </div>
+
+                <!-- INCIDENTS CONTAINER -->
+                <div id="incidentList" class="incident-list">
+                    <div class="dashboard-empty">
+                        <div>📡</div>
+                        <h3>Waiting for emergency reports</h3>
+                        <p>Incoming SOS reports and mock triage cases will automatically populate here in real-time.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLLAPSED STANDBY BANNER FOR OFFLINE SURVIVAL MANUAL -->
+        <div class="survival-minimized-bar hidden" id="survivalMinBar">
+            <div class="min-title">
+                <span class="min-icon">📖</span>
+                <div class="min-text">
+                    <strong>OFFLINE FIELD SURVIVAL &amp; FIRST-AID PROTOCOLS</strong>
+                    <span>100% Client-Side Cached • Critical Zero-Connectivity Procedures</span>
+                </div>
+            </div>
+            <button type="button" class="section-open-btn" id="openSurvivalManualBtn">
+                ▼ OPEN SURVIVAL MANUAL
+            </button>
+        </div>
+
+        <!-- =================================================
+             FIELD SURVIVAL & FIRST AID MANUAL (COLLAPSIBLE / ON-DEMAND)
+             ================================================= -->
+        <section class="survival-section collapsible-section" id="first-aid">
+            <div class="section-close-bar">
+                <div class="close-title">
+                    <span class="pulse-indicator">📖</span>
+                    <span>OFFLINE FIELD SURVIVAL &amp; FIRST-AID PROTOCOLS</span>
+                    <span class="offline-badge-pill">⚡ OFFLINE READY</span>
+                </div>
+                <button type="button" class="section-close-btn" data-close="first-aid" title="Minimize survival manual to compact view">
+                    ✕ CLOSE SURVIVAL MANUAL
+                </button>
+            </div>
+
+            <div class="section-heading" style="text-align: left; margin-bottom: 20px;">
+                <span class="section-label">OFFLINE READY PROTOCOLS</span>
+                <h2>Field Survival &amp; First-Aid Manual</h2>
+                <p style="color: var(--text-secondary); max-width: 750px; margin-top: 6px;">
+                    Essential life-saving protocols engineered to remain 100% accessible during zero-connectivity disaster blackouts.
+                </p>
+            </div>
+
+            <!-- SEARCH AND CATEGORY FILTER TOOLBAR -->
+            <div class="survival-toolbar">
+                <div class="survival-search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="survivalSearchInput" class="survival-search-input" placeholder="Search first-aid protocols (e.g., CPR, bleeding, flood, burn, fracture)..." autocomplete="off">
+                </div>
+                <div class="survival-categories">
+                    <button type="button" class="survival-cat-pill active" data-cat="all">All Guides</button>
+                    <button type="button" class="survival-cat-pill" data-cat="cpr">🫀 CPR / Cardiac</button>
+                    <button type="button" class="survival-cat-pill" data-cat="trauma">🩸 Bleeding / Trauma</button>
+                    <button type="button" class="survival-cat-pill" data-cat="flood">🌊 Flood &amp; Water</button>
+                    <button type="button" class="survival-cat-pill" data-cat="earthquake">🏢 Earthquake / Rubble</button>
+                    <button type="button" class="survival-cat-pill" data-cat="burns">🔥 Fire &amp; Burns</button>
+                    <button type="button" class="survival-cat-pill" data-cat="extremes">❄️ Shock &amp; Weather</button>
+                </div>
+            </div>
+
+            <div class="survival-grid">
+                <!-- 1. CPR -->
+                <div class="survival-card" data-category="cpr">
+                    <div class="survival-card-header">
+                        <span>🫀</span>
+                        <div>
+                            <span class="survival-card-badge">CARDIAC TRIAGE</span>
+                            <h3>Hands-Only CPR (Cardiac Arrest)</h3>
+                        </div>
+                    </div>
+                    <ul class="survival-steps">
+                        <li><span class="step-num">01</span> Check responsiveness and airway clear.</li>
+                        <li><span class="step-num">02</span> Place hands centered on victim's chest.</li>
+                        <li><span class="step-num">03</span> Push hard and fast at 100–120 beats/min (tempo of "Stayin' Alive").</li>
+                        <li><span class="step-num">04</span> Allow full chest recoil between compressions. Do not stop until medics take over.</li>
+                    </ul>
+                    <div class="survival-card-footer">
+                        <button type="button" class="read-protocol-btn">🔊 <span>Read Aloud</span></button>
+                    </div>
+                </div>
+
+                <!-- 2. Bleeding -->
+                <div class="survival-card" data-category="trauma">
+                    <div class="survival-card-header">
+                        <span>🩸</span>
+                        <div>
+                            <span class="survival-card-badge">HEMORRHAGE CONTROL</span>
+                            <h3>Severe Bleeding / Tourniquet</h3>
+                        </div>
+                    </div>
+                    <ul class="survival-steps">
+                        <li><span class="step-num">01</span> Apply direct continuous pressure with clean cloth or trauma dressing.</li>
+                        <li><span class="step-num">02</span> For arterial limb trauma, apply tourniquet 2–3 inches above wound (never on joint).</li>
+                        <li><span class="step-num">03</span> Tighten rod/windlass firmly until bright red pulsing bleeding halts.</li>
+                        <li><span class="step-num">04</span> Secure windlass and mark application timestamp on victim's forehead.</li>
+                    </ul>
+                    <div class="survival-card-footer">
+                        <button type="button" class="read-protocol-btn">🔊 <span>Read Aloud</span></button>
+                    </div>
+                </div>
+
+                <!-- 3. Flood -->
+                <div class="survival-card" data-category="flood">
+                    <div class="survival-card-header">
+                        <span>🌊</span>
+                        <div>
+                            <span class="survival-card-badge">WATER RESCUE</span>
+                            <h3>Flash Flood &amp; Water Evacuation</h3>
+                        </div>
+                    </div>
+                    <ul class="survival-steps">
+                        <li><span class="step-num">01</span> Move immediately to highest available elevation or structural roof.</li>
+                        <li><span class="step-num">02</span> NEVER attempt to walk, wade, or drive through moving flood waters.</li>
+                        <li><span class="step-num">03</span> Disconnect main electrical power grid breakers before water enters dwelling.</li>
+                        <li><span class="step-num">04</span> Signal rescue aircraft/boats with brightly colored cloth, whistle, or strobe.</li>
+                    </ul>
+                    <div class="survival-card-footer">
+                        <button type="button" class="read-protocol-btn">🔊 <span>Read Aloud</span></button>
+                    </div>
+                </div>
+
+                <!-- 4. Earthquake -->
+                <div class="survival-card" data-category="earthquake">
+                    <div class="survival-card-header">
+                        <span>🏢</span>
+                        <div>
+                            <span class="survival-card-badge">COLLAPSE / URBAN SEARCH</span>
+                            <h3>Earthquake / Rubble Debris Trap</h3>
+                        </div>
+                    </div>
+                    <ul class="survival-steps">
+                        <li><span class="step-num">01</span> Drop, Cover under sturdy furniture or load-bearing arch, and Hold On.</li>
+                        <li><span class="step-num">02</span> If trapped under debris, cover nose and mouth with cloth to filter concrete dust.</li>
+                        <li><span class="step-num">03</span> Tap 3 times rhythmically on metal pipes or rubble to guide acoustic sensors.</li>
+                        <li><span class="step-num">04</span> Conserve voice; avoid unnecessary shouting to prevent asphyxiation and exhaustion.</li>
+                    </ul>
+                    <div class="survival-card-footer">
+                        <button type="button" class="read-protocol-btn">🔊 <span>Read Aloud</span></button>
+                    </div>
+                </div>
+
+                <!-- 5. Burns -->
+                <div class="survival-card" data-category="burns">
+                    <div class="survival-card-header">
+                        <span>🔥</span>
+                        <div>
+                            <span class="survival-card-badge">FIRE &amp; THERMAL</span>
+                            <h3>Severe Burns &amp; Smoke Inhalation</h3>
+                        </div>
+                    </div>
+                    <ul class="survival-steps">
+                        <li><span class="step-num">01</span> Remove victim from heat source and cool burn with clean running water for 10–20 min.</li>
+                        <li><span class="step-num">02</span> Do NOT pop blisters or apply butter, ice, or grease to thermal wounds.</li>
+                        <li><span class="step-num">03</span> Cover burn loosely with sterile non-adherent dressing or clean plastic wrap.</li>
+                        <li><span class="step-num">04</span> For smoke inhalation, keep victim seated upright and administer humidified oxygen if available.</li>
+                    </ul>
+                    <div class="survival-card-footer">
+                        <button type="button" class="read-protocol-btn">🔊 <span>Read Aloud</span></button>
+                    </div>
+                </div>
+
+                <!-- 6. Extremes / Hypothermia & Heatstroke -->
+                <div class="survival-card" data-category="extremes">
+                    <div class="survival-card-header">
+                        <span>❄️</span>
+                        <div>
+                            <span class="survival-card-badge">SHOCK &amp; HYPOTHERMIA</span>
+                            <h3>Hypothermia &amp; Cold Shock Protocol</h3>
+                        </div>
+                    </div>
+                    <ul class="survival-steps">
+                        <li><span class="step-num">01</span> Strip off wet clothing immediately and wrap victim in emergency thermal foil blanket.</li>
+                        <li><span class="step-num">02</span> Re-warm victim core first (chest, neck, groin) using warm packs or body-to-body warmth.</li>
+                        <li><span class="step-num">03</span> Do NOT rub cold frostbitten limbs or apply direct burning heat.</li>
+                        <li><span class="step-num">04</span> Provide warm, sweet fluids only if victim is fully conscious and swallowing easily.</li>
+                    </ul>
+                    <div class="survival-card-footer">
+                        <button type="button" class="read-protocol-btn">🔊 <span>Read Aloud</span></button>
+                    </div>
+                </div>
+
+                <!-- 7. Fracture & Spinal -->
+                <div class="survival-card" data-category="trauma">
+                    <div class="survival-card-header">
+                        <span>🦴</span>
+                        <div>
+                            <span class="survival-card-badge">ORTHOPEDIC / SPINAL</span>
+                            <h3>Fracture &amp; Spinal Immobilization</h3>
+                        </div>
+                    </div>
+                    <ul class="survival-steps">
+                        <li><span class="step-num">01</span> Do NOT move the victim if neck or spinal column injury is suspected.</li>
+                        <li><span class="step-num">02</span> Immobilize head and cervical spine in neutral alignment using folded rolled towels.</li>
+                        <li><span class="step-num">03</span> Splint bone fractures in the exact position found using rigid boards, cardboard, or sticks.</li>
+                        <li><span class="step-num">04</span> Check for distal pulse and capillary refill in fingers/toes after securing splint.</li>
+                    </ul>
+                    <div class="survival-card-footer">
+                        <button type="button" class="read-protocol-btn">🔊 <span>Read Aloud</span></button>
+                    </div>
+                </div>
+
+                <!-- 8. Heatstroke -->
+                <div class="survival-card" data-category="extremes">
+                    <div class="survival-card-header">
+                        <span>☀️</span>
+                        <div>
+                            <span class="survival-card-badge">THERMAL CRISIS</span>
+                            <h3>Heatstroke &amp; Hyperthermia</h3>
+                        </div>
+                    </div>
+                    <ul class="survival-steps">
+                        <li><span class="step-num">01</span> Move victim to cool shaded area and loosen/remove restrictive garments.</li>
+                        <li><span class="step-num">02</span> Rapidly cool body by spraying cool water and aggressively fanning victim.</li>
+                        <li><span class="step-num">03</span> Place ice or cool wet packs on armpits, neck, and groin.</li>
+                        <li><span class="step-num">04</span> If patient is delirious or unconscious, place in recovery position on side.</li>
+                    </ul>
+                    <div class="survival-card-footer">
+                        <button type="button" class="read-protocol-btn">🔊 <span>Read Aloud</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================
+             HOW IT WORKS
+             ================================================= -->
+        <section class="how-it-works" id="how-it-works">
+            <div class="section-heading">
+                <span class="section-label">RESQNET RESPONSE LIFECYCLE</span>
+                <h2>How RESQNET Works</h2>
+            </div>
+
+            <div class="steps">
+                <div class="step">
+                    <span>01</span>
+                    <h3>Report & Capture</h3>
+                    <p>Victim triggers 1-tap SOS with automated satellite geolocation and incident categorization.</p>
+                </div>
+
+                <div class="step">
+                    <span>02</span>
+                    <h3>AI Triage & Score</h3>
+                    <p>Algorithm scores incident risk from 0 to 100 based on casualty count, entrapment, and hazard
+                        type.</p>
+                </div>
+
+                <div class="step">
+                    <span>03</span>
+                    <h3>Mesh Dispatch</h3>
+                    <p>Nearest active first-responder teams are notified with tactical coordinates and route
+                        optimization.</p>
+                </div>
+
+                <div class="step">
+                    <span>04</span>
+                    <h3>Rescue & Resolve</h3>
+                    <p>Command centers monitor live response progression until life is safely evacuated and secured.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================
+         STEP 11 — MOBILE + SHARE ACCESS
+         ===================================================== -->
+    <div class="mobile-access-section">
+        <h3>Access RESQNET on Any Mobile Device</h3>
+        <p>Deploy instant emergency connectivity across community networks and family groups.</p>
+
+        <div class="mobile-access-buttons">
+            <button type="button" class="mobile-share-button" onclick="shareResQNet()">
+                📤 Share Web App Link
+            </button>
+            <button type="button" class="whatsapp-share-button" onclick="shareWhatsApp()">
+                💬 Broadcast on WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         FOOTER
+         ===================================================== -->
+    <footer>
+        <div>
+            <strong>RESQNET</strong>
+            <p>Next-Generation Intelligent Disaster Response Network</p>
+        </div>
+        <p>© 2026 RESQNET — Student Innovative Hackathon Edition</p>
+    </footer>
+
+    <!-- =====================================================
+         STEP 4 — SOS MODAL
+         ===================================================== -->
+    <div id="sosModal" class="sos-modal hidden">
+        <div class="sos-modal-box">
+            <!-- CLOSE -->
+            <button type="button" class="close-sos" id="closeSos" title="Close Modal">×</button>
+
+            <!-- =================================================
+                 SOS FORM
+                 ================================================= -->
+            <div id="sosFormContainer">
+                <div class="sos-modal-header">
+                    <div class="emergency-symbol">🆘</div>
+                    <h2>EMERGENCY SOS DISPATCH</h2>
+                    <p>Fill in critical details so nearest response units can triage and reach you.</p>
+                </div>
+
+                <form id="sosForm">
+                    <!-- PATIENT / VICTIM IDENTITY -->
+                    <div>
+                        <label for="patientNameInput">PATIENT / VICTIM NAME OR ID</label>
+                        <input type="text" id="patientNameInput"
+                            placeholder="e.g., Alex Johnson, Sarah M., Family of 4">
+                    </div>
+
+                    <!-- EMERGENCY TYPE -->
+                    <div>
+                        <label for="emergencyType">TYPE OF EMERGENCY / DISASTER *</label>
+                        <select id="emergencyType" required>
+                            <option value="">Select emergency type...</option>
+                            <option value="Flood">🌊 Flood / Water Surge</option>
+                            <option value="Earthquake">🌎 Earthquake / Ground Shake</option>
+                            <option value="Landslide">⛰ Landslide / Mudslide</option>
+                            <option value="Fire">🔥 Fire / Wildfire / Explosion</option>
+                            <option value="Cyclone">🌀 Cyclone / Hurricane / Storm</option>
+                            <option value="Building Collapse">🏚 Building Collapse / Entrapment</option>
+                            <option value="Medical Emergency">🏥 Medical Trauma / Cardiac</option>
+                            <option value="Other">⚠ Other Urgent Disaster</option>
+                        </select>
+                    </div>
+
+                    <!-- MEDICAL TRIAGE REQUIREMENT -->
+                    <div>
+                        <label for="medicalRequirement">CRITICAL MEDICAL REQUIREMENT</label>
+                        <select id="medicalRequirement">
+                            <option value="None / General Evacuation">None / General Evacuation Assistance</option>
+                            <option value="Oxygen Support">🫁 Oxygen Support / Respiratory Distress</option>
+                            <option value="Stretcher / Immobilizer">🛏️ Stretcher / Spine / Limb Fracture</option>
+                            <option value="Trauma Medic &amp; Blood">🩸 Trauma Bleeding / Blood Pack</option>
+                            <option value="Evacuation Boat / Float">🚤 Flood Rescue Raft / Boat</option>
+                            <option value="Heavy Hydraulic Cutter">⛏️ Heavy Rescue / Hydraulic Spreader</option>
+                            <option value="Burn Dressing / IV">🩹 Severe Burn Care / IV Fluids</option>
+                        </select>
+                    </div>
+
+                    <!-- PEOPLE -->
+                    <div>
+                        <label for="peopleAffected">PEOPLE NEEDING HELP *</label>
+                        <input type="number" id="peopleAffected" min="1" max="500" value="1" required>
+                    </div>
+
+                    <!-- TRAPPED -->
+                    <div>
+                        <label>ARE YOU OR OTHERS TRAPPED? *</label>
+                        <div class="trapped-options">
+                            <button type="button" class="trap-button" data-trapped="yes">⚠️ YES, TRAPPED</button>
+                            <button type="button" class="trap-button" data-trapped="no">NO, CAN EVACUATE</button>
+                        </div>
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div>
+                        <label for="emergencyDescription">DESCRIBE PATIENT CONDITION &amp; HAZARDS *</label>
+                        <textarea id="emergencyDescription" rows="3"
+                            placeholder="State patient injuries, water depth, building floor, trapped obstacles..."
+                            required></textarea>
+                    </div>
+
+                    <!-- LOCATION -->
+                    <div class="gps-box">
+                        <div>📍</div>
+                        <div style="flex: 1;">
+                            <strong>PATIENT / SATELLITE GPS POSITION</strong>
+                            <p id="gpsStatus">Acquiring GPS coordinates...</p>
+                            <p id="gpsCoordinates">Location not captured yet.</p>
+                            <p id="gpsAccuracy">Accuracy: --</p>
+                            <button type="button" id="getLocationButton" class="get-location-button">
+                                📍 RE-SCAN MY GPS LOCATION
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <button type="submit" class="submit-sos">
+                        🆘 SEND EMERGENCY ALERT NOW
+                    </button>
+                </form>
+            </div>
+
+            <!-- =================================================
+                 SOS CONFIRMATION
+                 ================================================= -->
+            <div id="sosConfirmation" class="confirmation hidden">
+                <div class="success-icon">✓</div>
+                <h2>SOS SENT SUCCESSFULLY</h2>
+                <p>Your emergency has been registered in the RESQNET dispatch system.</p>
+
+                <div class="incident-details">
+                    <p><strong>Incident ID:</strong> <span id="incidentId">--</span></p>
+                    <p><strong>Emergency:</strong> <span id="incidentType">--</span></p>
+                    <p><strong>People needing help:</strong> <span id="incidentPeople">--</span></p>
+                    <p><strong>Trapped:</strong> <span id="incidentTrapped">--</span></p>
+                    <p><strong>AI Risk Level:</strong> <span id="incidentRisk">--</span></p>
+                    <p><strong>Coordinates:</strong> <span id="incidentLocation">--</span></p>
+                    <p><strong>Status:</strong> <span class="active-status">ACTIVE</span></p>
+                    <p class="response-message">🚑 Emergency response units alerted.</p>
+                </div>
+
+                <button type="button" class="whatsapp-share-button" id="shareEmergencyWhatsApp"
+                    onclick="shareEmergencyOnWhatsApp()">
+                    💬 SHARE EMERGENCY ON WHATSAPP
+                </button>
+
+                <button type="button" class="mobile-share-button" id="copyEmergencyButton"
+                    onclick="copyEmergencyDetails()">
+                    📋 COPY EMERGENCY DETAILS
+                </button>
+
+                <button type="button" class="close-confirmation" id="closeConfirmation">
+                    CLOSE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- Main JavaScript Logic -->
+    <script src="script.js"></script>
+
+    <!-- WhatsApp & Copy Helpers -->
+    <script>
+        function shareResQNet() {
+            const shareData = {
+                title: "RESQNET — Disaster Response",
+                text: "Access RESQNET — an intelligent disaster emergency response system.",
+                url: window.location.href
+            };
+            if (navigator.share) {
+                navigator.share(shareData).catch(() => { });
+            } else {
+                copyTextToClipboard(window.location.href);
+                alert("RESQNET link copied to clipboard!\nYou can now paste it into WhatsApp or any app.");
+            }
+        }
+
+        function shareWhatsApp() {
+            const message = "🚨 RESQNET — Disaster Emergency Response System 🚨\n\nAccess RESQNET here:\n" + window.location.href;
+            window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank");
+        }
+
+        function shareEmergencyOnWhatsApp() {
+            const incidentId = document.getElementById("incidentId")?.innerText || "--";
+            const incidentType = document.getElementById("incidentType")?.innerText || "--";
+            const incidentPeople = document.getElementById("incidentPeople")?.innerText || "--";
+            const incidentTrapped = document.getElementById("incidentTrapped")?.innerText || "--";
+            const incidentRisk = document.getElementById("incidentRisk")?.innerText || "--";
+            const incidentLocation = document.getElementById("incidentLocation")?.innerText || "--";
+            const description = document.getElementById("emergencyDescription")?.value || "Immediate help needed.";
+
+            const message = `🚨 RESQNET EMERGENCY ALERT 🚨\n\n⚠️ IMMEDIATE ASSISTANCE REQUIRED\nIncident ID: ${incidentId}\nEmergency Type: ${incidentType}\nPeople Needing Help: ${incidentPeople}\nTrapped: ${incidentTrapped}\nAI Risk: ${incidentRisk}\n📍 Location: ${incidentLocation}\nDescription: ${description}\n\nRESQNET — Intelligent Disaster Response`;
+            window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank");
+        }
+
+        function copyEmergencyDetails() {
+            const incidentId = document.getElementById("incidentId")?.innerText || "--";
+            const incidentType = document.getElementById("incidentType")?.innerText || "--";
+            const incidentPeople = document.getElementById("incidentPeople")?.innerText || "--";
+            const incidentTrapped = document.getElementById("incidentTrapped")?.innerText || "--";
+            const incidentRisk = document.getElementById("incidentRisk")?.innerText || "--";
+            const incidentLocation = document.getElementById("incidentLocation")?.innerText || "--";
+            const description = document.getElementById("emergencyDescription")?.value || "Immediate help needed.";
+
+            const text = `🚨 RESQNET EMERGENCY ALERT 🚨\nIncident ID: ${incidentId}\nType: ${incidentType}\nPeople: ${incidentPeople}\nTrapped: ${incidentTrapped}\nRisk: ${incidentRisk}\nLocation: ${incidentLocation}\nDescription: ${description}\n\nRESQNET System`;
+            copyTextToClipboard(text);
+            alert("Emergency details copied to clipboard!");
+        }
+
+        function copyTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+            } else {
+                fallbackCopyText(text);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-999999px";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try { document.execCommand("copy"); } catch (e) { }
+            document.body.removeChild(ta);
+        }
+    </script>
+</body>
+
+</html>

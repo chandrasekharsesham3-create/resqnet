@@ -1,0 +1,11 @@
+{
+    "name": "RESQNET - Disaster Response Network",
+    "short_name": "RESQNET",
+    "description": "Intelligent disaster management and emergency response platform.",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#0b1220",
+    "theme_color": "#0b1220",
+    "orientation": "portrait-primary",
+    "icons": []
+}

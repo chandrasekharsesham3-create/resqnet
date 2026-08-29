@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#081521"><link rel="manifest" href="/manifest.json">
+  <title>{% block title %}RESQNET{% endblock %}</title>
+  <link rel="stylesheet" href="/static/resqnet.css">
+  {% block head %}{% endblock %}
+</head>
+<body data-role="{{ role }}">
+  <header class="topbar">
+    <a class="brand" href="{{ '/rescuer' if role == 'RESCUER' else '/' }}"><span>✚</span> RESQNET <small>{{ 'RESCUER' if role == 'RESCUER' else 'DISASTER RESPONSE NETWORK' }}</small></a>
+    <nav>{% if role == 'RESCUER' %}
+      <a href="/rescuer">Home</a><a href="/rescuer/tactical-map">Tactical Map</a><a href="/rescuer/rescue-board">Rescue Board</a><a href="/rescuer/statistics">Statistics</a><a href="/survival-map">Survival Map</a><a href="/how-it-works">How It Works</a>
+    {% else %}
+      <a href="/">Home</a><a href="/user/help">I Need Help</a><a href="/survival-map">Survival Map</a><a href="/how-it-works">How It Works</a><a href="/rescuer/login">Rescuer</a>
+    {% endif %}</nav>
+    <div class="system-badges"><span id="connectionStatus">CHECKING</span><button id="disasterModeToggle" type="button">Enable Disaster Mode</button></div>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <script src="/static/common.js"></script>{% block scripts %}{% endblock %}
+</body>
+</html>
